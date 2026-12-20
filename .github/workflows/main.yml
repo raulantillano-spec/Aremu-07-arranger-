@@ -21,7 +21,7 @@ jobs:
       - name: Unpack ZIP if uploaded directly from mobile
         run: |
           if [ ! -f app/build.gradle.kts ]; then
-            ZIP_FILE="$(ls aremu-07-native-fase1*.zip 2>/dev/null | head -n1 || true)"
+            ZIP_FILE="$(ls -t aremu-07-native-fase2*.zip aremu-07-native-fase*.zip 2>/dev/null | head -n1 || true)"
             if [ -n "$ZIP_FILE" ]; then
               echo "Descomprimiendo $ZIP_FILE..."
               unzip -o "$ZIP_FILE" -x ".github/*"
@@ -95,6 +95,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AREMU-07-Native-Fase1-debug-apk
+          name: AREMU-07-Native-Fase2-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30

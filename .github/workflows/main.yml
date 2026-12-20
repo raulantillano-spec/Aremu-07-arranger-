@@ -56,22 +56,20 @@ jobs:
           curl -fsSL "$FLUIDSYNTH_AAR_URL" -o /tmp/fluidsynth.aar
           unzip -q /tmp/fluidsynth.aar -d /tmp/fs_aar
 
-          echo "=== Contenido del AAR ==="
-          find /tmp/fs_aar -maxdepth 4 | sort
+          echo "=== Contenido del AAR (prefab) ==="
+          find /tmp/fs_aar/prefab -maxdepth 6 | sort
 
-          if [ -d /tmp/fs_aar/jni ]; then
-            for abi in arm64-v8a armeabi-v7a; do
-              if [ -d "/tmp/fs_aar/jni/$abi" ]; then
-                mkdir -p "app/src/main/jniLibs/$abi"
-                cp -f "/tmp/fs_aar/jni/$abi/"*.so "app/src/main/jniLibs/$abi/"
-              fi
-            done
-          else
-            echo "::error::No se encontró carpeta jni/ dentro del AAR de FluidSynth"
-            exit 1
-          fi
+          for abi in arm64-v8a armeabi-v7a; do
+            mkdir -p "app/src/main/jniLibs/$abi"
+            find /tmp/fs_aar/prefab/modules -type f -name "*.so" -path "*android.${abi}/*" -exec cp -f {} "app/src/main/jniLibs/$abi/" \;
+            if [ -d "/tmp/fs_aar/jni/$abi" ]; then
+              cp -f "/tmp/fs_aar/jni/$abi/"*.so "app/src/main/jniLibs/$abi/"
+            fi
+          done
 
-          if find /tmp/fs_aar -name "fluidsynth.h" | grep -q .; then
+          if [ -d /tmp/fs_aar/prefab/modules/fluidsynth/include ]; then
+            cp -r /tmp/fs_aar/prefab/modules/fluidsynth/include/* app/src/main/cpp/fluidsynth_include/
+          elif find /tmp/fs_aar -name "fluidsynth.h" | grep -q .; then
             HDR_DIR="$(dirname "$(find /tmp/fs_aar -name "fluidsynth.h" | head -n1)")"
             cp -r "$HDR_DIR/"* app/src/main/cpp/fluidsynth_include/
           else
